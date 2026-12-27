@@ -89,7 +89,7 @@ const createClaim = async (req, res, next) => {
       });
     }
 
-    const screenshotUrl = req.file ? `/uploads/${req.file.filename}` : null;
+    const screenshotUrl = null;
     const trimmedTitle = String(title).trim();
     const trimmedClaimText = String(claimText).trim();
     const trimmedSourceUrl = sourceUrl ? String(sourceUrl).trim() : null;
