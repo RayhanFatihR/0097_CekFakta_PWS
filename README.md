@@ -58,8 +58,6 @@ Endpoint terproteksi menggunakan header `Authorization: Bearer <accessToken>`. D
 
 ## 3. Progress Mingguan
 
-> Lengkapi hash commit/tanggal persisnya dengan `git log --date=short --format="%ad %h %s"` sebelum pengumpulan.
-
 ### Minggu 1 (Tahap Awal — Setup & Skema)
 - Inisialisasi repositori `0097_CekFakta_API`, `package.json`, `.env.example`, `.gitignore`, dan koneksi PostgreSQL di `config/database.js`.
 - Penyusunan model Sequelize (`User.js`, `NewsCategory.js`, `FactCheckRequest.js`, `AiVerificationResult.js`, `models/index.js`) dan seeder `seeders/seedCategories.js`.
