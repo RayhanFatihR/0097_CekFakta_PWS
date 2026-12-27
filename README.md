@@ -8,7 +8,7 @@ Backend REST API untuk **CekFakta**, aplikasi pengajuan dan verifikasi klaim ber
 - **Repositori Backend:** `0097_CekFakta_PWS`
 - **Repositori Mobile (Android):** `0097_CekFakta`
 - **Live API (Vercel):** `https://0097-cek-fakta-pws.vercel.app/`
-- **Swagger UI:** `https://<project-kamu>.vercel.app/api-docs`
+- **Swagger UI:** `https://0097-cek-fakta-pws.vercel.app/api-docs/`
 - **ERD:** [Google Docs](<link-gdocs-erd>)
 - **Use Case Diagram:** [Google Docs](<link-gdocs-usecase>)
 
