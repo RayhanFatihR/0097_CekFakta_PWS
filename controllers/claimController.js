@@ -5,6 +5,7 @@ const {
   User,
   AiVerificationResult,
 } = require('../models');
+const { analyzeClaimWithGemini } = require('../services/geminiService');
 
 const ALLOWED_STATUSES = ['BELUM_TERVERIFIKASI', 'FAKTA', 'HOAKS', 'DISINFORMASI'];
 
@@ -89,21 +90,45 @@ const createClaim = async (req, res, next) => {
     }
 
     const screenshotUrl = req.file ? `/uploads/${req.file.filename}` : null;
+    const trimmedTitle = String(title).trim();
+    const trimmedClaimText = String(claimText).trim();
+    const trimmedSourceUrl = sourceUrl ? String(sourceUrl).trim() : null;
 
     const claim = await FactCheckRequest.create({
       userId: req.user.id,
       categoryId: category.id,
-      title: String(title).trim(),
-      claimText: String(claimText).trim(),
-      sourceUrl: sourceUrl ? String(sourceUrl).trim() : null,
+      title: trimmedTitle,
+      claimText: trimmedClaimText,
+      sourceUrl: trimmedSourceUrl,
       screenshotUrl,
       status: 'BELUM_TERVERIFIKASI',
+    });
+
+    const aiDraft = await analyzeClaimWithGemini({
+      title: trimmedTitle,
+      claimText: trimmedClaimText,
+      sourceUrl: trimmedSourceUrl,
+      categoryName: category.name,
+    });
+
+    if (aiDraft) {
+      await AiVerificationResult.create({
+        requestId: claim.id,
+        ...aiDraft,
+      });
+    }
+
+    const created = await FactCheckRequest.findByPk(claim.id, {
+      include: [
+        { model: NewsCategory, as: 'category', attributes: ['id', 'name'] },
+        { model: AiVerificationResult, as: 'verificationResult' },
+      ],
     });
 
     return res.status(201).json({
       success: true,
       message: 'Klaim berhasil diajukan untuk diverifikasi',
-      data: claim,
+      data: created,
     });
   } catch (error) {
     next(error);
@@ -133,7 +158,9 @@ const updateClaimStatus = async (req, res, next) => {
       parsedConfidence = num;
     }
 
-    const claim = await FactCheckRequest.findByPk(req.params.id);
+    const claim = await FactCheckRequest.findByPk(req.params.id, {
+      include: [{ model: NewsCategory, as: 'category', attributes: ['id', 'name'] }],
+    });
     if (!claim) {
       return res.status(404).json({
         success: false,
@@ -144,19 +171,49 @@ const updateClaimStatus = async (req, res, next) => {
     claim.status = status;
     await claim.save();
 
-    if (explanation) {
-      const existingResult = await AiVerificationResult.findOne({
-        where: { requestId: claim.id },
-      });
+    const existingResult = await AiVerificationResult.findOne({
+      where: { requestId: claim.id },
+    });
 
-      const payload = {
+    let payload = null;
+    if (explanation) {
+      payload = {
         verdict: verdict || (status === 'BELUM_TERVERIFIKASI' ? 'PERLU_KONTEKS' : status),
         confidenceScore: parsedConfidence,
         explanation: String(explanation).trim(),
         referencesJson: Array.isArray(references) ? references : null,
         verifiedByAdmin: true,
       };
+    } else {
+      const aiResult = await analyzeClaimWithGemini({
+        title: claim.title,
+        claimText: claim.claimText,
+        sourceUrl: claim.sourceUrl,
+        categoryName: claim.category?.name,
+      });
 
+      if (aiResult || existingResult) {
+        payload = {
+          verdict:
+            verdict ||
+            (status === 'BELUM_TERVERIFIKASI' ? 'PERLU_KONTEKS' : status),
+          confidenceScore:
+            parsedConfidence !== null
+              ? parsedConfidence
+              : (aiResult?.confidenceScore ?? existingResult?.confidenceScore ?? null),
+          explanation:
+            aiResult?.explanation ||
+            existingResult?.explanation ||
+            'Diverifikasi oleh admin.',
+          referencesJson: Array.isArray(references)
+            ? references
+            : (aiResult?.referencesJson ?? existingResult?.referencesJson ?? null),
+          verifiedByAdmin: true,
+        };
+      }
+    }
+
+    if (payload) {
       if (existingResult) {
         await existingResult.update(payload);
       } else {
