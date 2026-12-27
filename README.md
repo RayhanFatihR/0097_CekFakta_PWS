@@ -42,7 +42,7 @@ Endpoint terproteksi menggunakan header `Authorization: Bearer <accessToken>`. D
 
 ## 2. Status Pengembangan
 
-**Legenda:** ✅ Selesai 
+✅ Selesai 
 
 | Modul / Komponen | Status | Catatan |
 | :--- | :-: | :--- |
