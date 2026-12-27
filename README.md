@@ -92,74 +92,11 @@ Endpoint terproteksi menggunakan header `Authorization: Bearer <accessToken>`. D
 
 3. **Isi variabel di `.env`** sesuai koneksi database yang dipakai (lokal atau Supabase), secret JWT, dan `DB_SYNC=false` agar skema tabel tidak diubah otomatis saat runtime.
 
-### Menjalankan Database (Perintah Satu per Satu)
-
-#### Opsi A — PostgreSQL Lokal (macOS / Homebrew)
-1. **Jalankan service PostgreSQL:**
-   ```bash
-   brew services start postgresql@16
-   ```
-
-2. **Pastikan service sudah berstatus `started`:**
-   ```bash
-   brew services list
-   ```
-
-3. **Masuk ke CLI PostgreSQL:**
-   ```bash
-   psql -h localhost -U postgres
-   ```
-
-4. **Buat database proyek (jika belum ada):**
-   ```sql
-   CREATE DATABASE cekfakta_pws;
-   ```
-
-5. **Keluar dari `psql`:**
-   ```sql
-   \q
-   ```
-
-6. **Verifikasi koneksi & daftar tabel (opsional):**
-   ```bash
-   psql -h localhost -U postgres -d cekfakta_pws -c "\dt"
-   ```
-
-#### Opsi B — Supabase (Cloud PostgreSQL)
-1. **Pastikan proyek di dashboard Supabase berstatus `Active`** (tidak sedang *paused*; Supabase tidak memerlukan perintah `start` lokal).
-2. **Salin connection string PostgreSQL** (mode *pooler* / SSL sesuai konfigurasi `config/database.js`).
-3. **Tes koneksi dari terminal:**
-   ```bash
-   psql "<DATABASE_URL_SUPABASE>" -c "SELECT 1;"
-   ```
-4. **Cek daftar tabel yang sudah ada (opsional):**
-   ```bash
-   psql "<DATABASE_URL_SUPABASE>" -c "\dt"
-   ```
-
-#### Seeding Data Awal (Jalankan Sekali Saja)
-```bash
-node seeders/seedCategories.js
-```
-
-### Menjalankan Server Backend
-1. **Jalankan server dengan auto-reload (`nodemon`):**
-   ```bash
-   npx nodemon server.js
-   ```
-   *(Alternatif tanpa `nodemon`: `node server.js`.)*
-
-2. **Verifikasi lokal:**
-   - Health check: `GET http://localhost:3000/health`
-   - Swagger UI: `http://localhost:3000/api-docs`
-   - File upload statis: `http://localhost:3000/uploads/<nama-file>`
-
 ### Deployment (Vercel & Supabase)
 1. Buat database PostgreSQL di Supabase dan ambil *connection string* (SSL / *pooler*).
 2. Import repositori ke Vercel dan isi *Environment Variables* (`DATABASE_URL` atau variabel DB, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `DB_SYNC=false`).
 3. Pastikan `vercel.json` mengarahkan *routing* ke `server.js`, lalu *deploy*.
 4. Jalankan *seed* kategori sekali ke database target bila belum terisi, lalu uji `/health`, `/api-docs`, dan `/api/categories`.
-5. **Catatan Serverless:** Direktori `uploads/` di Vercel bersifat *ephemeral*, sehingga unggahan file tidak persisten antar-*invocation* tanpa *object storage* eksternal.
 
 ---
 
