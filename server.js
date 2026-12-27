@@ -20,6 +20,15 @@ app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', service: '0097_CekFakta_API' });
 });
 
+app.get('/', (req, res) => {
+  res.status(200).json({
+    service: '0097_CekFakta_API',
+    status: 'ok',
+    docs: '/api-docs',
+    health: '/health',
+  });
+});
+
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/claims', claimRoutes);
