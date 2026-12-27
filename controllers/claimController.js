@@ -1,3 +1,4 @@
+const { Op } = require('sequelize');
 const {
   FactCheckRequest,
   NewsCategory,
@@ -9,14 +10,21 @@ const ALLOWED_STATUSES = ['BELUM_TERVERIFIKASI', 'FAKTA', 'HOAKS', 'DISINFORMASI
 
 const listClaims = async (req, res, next) => {
   try {
-    const { status, categoryId } = req.query;
+    const { status, categoryId, q } = req.query;
     const where = {};
 
     if (status && ALLOWED_STATUSES.includes(String(status))) {
       where.status = String(status);
     }
-    if (categoryId) {
+    if (categoryId && !Number.isNaN(Number(categoryId))) {
       where.categoryId = Number(categoryId);
+    }
+    if (q && String(q).trim()) {
+      const keyword = `%${String(q).trim()}%`;
+      where[Op.or] = [
+        { title: { [Op.iLike]: keyword } },
+        { claimText: { [Op.iLike]: keyword } },
+      ];
     }
 
     const claims = await FactCheckRequest.findAll({
@@ -113,6 +121,18 @@ const updateClaimStatus = async (req, res, next) => {
       });
     }
 
+    let parsedConfidence = null;
+    if (confidenceScore !== undefined && confidenceScore !== null) {
+      const num = Number(confidenceScore);
+      if (Number.isNaN(num) || num < 0 || num > 1) {
+        return res.status(400).json({
+          success: false,
+          message: 'confidenceScore harus berupa angka antara 0 dan 1',
+        });
+      }
+      parsedConfidence = num;
+    }
+
     const claim = await FactCheckRequest.findByPk(req.params.id);
     if (!claim) {
       return res.status(404).json({
@@ -131,7 +151,7 @@ const updateClaimStatus = async (req, res, next) => {
 
       const payload = {
         verdict: verdict || (status === 'BELUM_TERVERIFIKASI' ? 'PERLU_KONTEKS' : status),
-        confidenceScore: confidenceScore !== undefined ? Number(confidenceScore) : null,
+        confidenceScore: parsedConfidence,
         explanation: String(explanation).trim(),
         referencesJson: Array.isArray(references) ? references : null,
         verifiedByAdmin: true,
