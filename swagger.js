@@ -5,7 +5,10 @@ const swaggerSpec = {
     version: '1.0.0',
     description: 'REST API CekFakta (JWT Auth, RBAC, Categories, Claims & Multer Upload)',
   },
-  servers: [{ url: 'http://localhost:3000', description: 'Local Development' }],
+  servers: [
+    { url: 'https://0097-cek-fakta-pws.vercel.app', description: 'Production (Vercel)' },
+    { url: 'http://localhost:3000', description: 'Local Development' },
+  ],
   components: {
     securitySchemes: {
       bearerAuth: {
