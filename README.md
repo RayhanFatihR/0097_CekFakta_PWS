@@ -79,19 +79,6 @@ Endpoint terproteksi menggunakan header `Authorization: Bearer <accessToken>`. D
 - **PostgreSQL** (lokal via Homebrew/Postgres.app untuk pengembangan, atau proyek **Supabase** aktif untuk produksi).
 - File konfigurasi proyek (`config/database.js`, `server.js`, `seeders/seedCategories.js`, `.env.example`).
 
-### Instalasi & Konfigurasi
-1. **Pasang dependensi proyek:**
-   ```bash
-   npm install
-   ```
-
-2. **Buat file `.env` dari template (jangan di-commit ke Git):**
-   ```bash
-   cp .env.example .env
-   ```
-
-3. **Isi variabel di `.env`** sesuai koneksi database yang dipakai (lokal atau Supabase), secret JWT, dan `DB_SYNC=false` agar skema tabel tidak diubah otomatis saat runtime.
-
 ### Deployment (Vercel & Supabase)
 1. Buat database PostgreSQL di Supabase dan ambil *connection string* (SSL / *pooler*).
 2. Import repositori ke Vercel dan isi *Environment Variables* (`DATABASE_URL` atau variabel DB, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `DB_SYNC=false`).
