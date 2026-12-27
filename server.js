@@ -4,6 +4,10 @@ require('dotenv').config();
 
 const { sequelize } = require('./models');
 const authRoutes = require('./routes/authRoutes');
+const categoryRoutes = require('./routes/categoryRoutes');
+const claimRoutes = require('./routes/claimRoutes');
+const swaggerUi = require('swagger-ui-express');
+const swaggerSpec = require('./swagger');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -17,12 +21,6 @@ app.get('/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
-
-const categoryRoutes = require('./routes/categoryRoutes');
-const claimRoutes = require('./routes/claimRoutes');
-const swaggerUi = require('swagger-ui-express');
-const swaggerSpec = require('./swagger');
-// ...
 app.use('/api/categories', categoryRoutes);
 app.use('/api/claims', claimRoutes);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
@@ -36,21 +34,36 @@ app.use((err, req, res, next) => {
   });
 });
 
-const startServer = async () => {
-  try {
-    await sequelize.authenticate();
-    console.log('PostgreSQL connected via Sequelize');
-    if (process.env.DB_SYNC === 'true') {
-      await sequelize.sync({ alter: true });
-      console.log('Database tables synced');
-    }
-  } catch (error) {
-    console.warn('Database belum terhubung:', error.message);
+let dbInitPromise = null;
+const initDatabase = async () => {
+  if (!dbInitPromise) {
+    dbInitPromise = (async () => {
+      try {
+        await sequelize.authenticate();
+        console.log('PostgreSQL connected via Sequelize');
+        if (process.env.DB_SYNC === 'true') {
+          await sequelize.sync({ alter: true });
+          console.log('Database tables synced');
+        }
+      } catch (error) {
+        console.warn('Database belum terhubung:', error.message);
+      }
+    })();
   }
-
-  app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-  });
+  return dbInitPromise;
 };
 
-startServer();
+app.use(async (req, res, next) => {
+  await initDatabase();
+  next();
+});
+
+if (require.main === module) {
+  initDatabase().then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+    });
+  });
+}
+
+module.exports = app;
