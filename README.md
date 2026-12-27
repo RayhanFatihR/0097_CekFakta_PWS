@@ -5,9 +5,9 @@
 Backend REST API untuk **CekFakta**, aplikasi pengajuan dan verifikasi klaim berita/informasi. Mendukung autentikasi **JWT**, kontrol akses berbasis peran (**RBAC** `USER` & `ADMIN`), pengelolaan kategori berita, pengajuan klaim beserta unggahan bukti (`multipart/form-data`), pencarian/filter (`?q=`), validasi hasil verifikasi (`confidenceScore`), dan dokumentasi **Swagger UI / OpenAPI**. Dibuat dengan **Node.js**, **Express**, **Sequelize**, dan **PostgreSQL** untuk mata kuliah **Pengembangan Web Service 2026**.
 
 - **Mahasiswa:** Rayhan Fatih Ramadhani (NIM `20240140097`)
-- **Repositori Backend:** `0097_CekFakta_API`
+- **Repositori Backend:** `0097_CekFakta_PWS`
 - **Repositori Mobile (Android):** `0097_CekFakta`
-- **Live API (Vercel):** `https://<project-kamu>.vercel.app`
+- **Live API (Vercel):** `https://0097-cek-fakta-pws.vercel.app/`
 - **Swagger UI:** `https://<project-kamu>.vercel.app/api-docs`
 - **ERD:** [Google Docs](<link-gdocs-erd>)
 - **Use Case Diagram:** [Google Docs](<link-gdocs-usecase>)
@@ -42,7 +42,7 @@ Endpoint terproteksi menggunakan header `Authorization: Bearer <accessToken>`. D
 
 ## 2. Status Pengembangan
 
-**Legenda:** ✅ Selesai | 🚧 Sedang dikerjakan | ⬜ Belum dimulai
+**Legenda:** ✅ Selesai 
 
 | Modul / Komponen | Status | Catatan |
 | :--- | :-: | :--- |
@@ -52,7 +52,7 @@ Endpoint terproteksi menggunakan header `Authorization: Bearer <accessToken>`. D
 | CRUDS Klaim, Search `?q=` & Validasi | ✅ | `claimController.js`, `validateMiddleware.js`, validasi `confidenceScore`. |
 | Upload Screenshot (`Multer`) | ✅ | `uploadMiddleware.js` + folder `uploads/` (lokal); perlu *object storage* untuk persistensi di Vercel. |
 | Dokumentasi OpenAPI / Swagger UI | ✅ | `swagger.js` (`/api-docs`). |
-| Deployment Vercel & Supabase | 🚧 | Konfigurasi SSL/pooler & `vercel.json`. |
+| Deployment Vercel & Supabase | ✅ | Konfigurasi SSL/pooler & `vercel.json`. |
 
 ---
 
